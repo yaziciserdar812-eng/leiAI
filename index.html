@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>M-REELS SHORT — Fotoğraf Denetçi & Dikey Akış</title>
+  <title>M-REELS SHORT — Kamera & Yükleme</title>
   <style>
     :root {
       --bg: #0b0f17; --card: #131a26; --card-2: #192233;
@@ -11,7 +11,7 @@
       --cyan: #38bdf8; --gold: #facc15; --warn: #f59e0b; --bad: #ef4444; --line: #263248;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 90px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 92px; }
     .wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 14px; }
     .top, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
@@ -21,6 +21,7 @@
     .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn.cyan { background: var(--cyan); color: #042030; }
     .btn.gold { background: var(--gold); color: #1f1600; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
     .hero {
       background: radial-gradient(circle at 80% 15%, rgba(34,197,94,.20), rgba(56,189,248,.10) 45%, var(--card) 82%);
       border: 1px solid #2b3d59; border-radius: 18px; padding: 20px; display: grid; gap: 12px;
@@ -36,7 +37,7 @@
     .view.active { display: grid; }
     .drop { background: var(--card); border: 2px dashed var(--line); border-radius: 16px; padding: 24px 16px; text-align: center; cursor: pointer; display: block; }
     .drop.drag { border-color: var(--accent); background: #10221a; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
     .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
     input, select, textarea {
       width: 100%; background: #070a0f; color: var(--text); border: 1px solid var(--line);
@@ -51,10 +52,18 @@
     ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
     pre { margin: 0; background: #070a0f; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12px; overflow: auto; color: #cbd5e1; }
     .err { display: none; background: #2a1115; border: 1px solid #ef4444; color: #fecaca; border-radius: 12px; padding: 12px; font-size: 13px; white-space: pre-wrap; }
+    .info { display: none; background: #0c2618; border: 1px solid #22c55e; color: #bbf7d0; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     #resultArea { display: none; gap: 12px; }
     #resultArea.show { display: grid; }
 
-    /* M-REELS SHORT Dikey Akış */
+    /* M-REELS SHORT */
+    .upload-box {
+      display: grid; gap: 10px; background: #0f1623; border: 1px dashed #38bdf8;
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+    }
+    .upload-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .progress-wrap { height: 8px; background: #070a0f; border-radius: 999px; overflow: hidden; display: none; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .15s; }
     .reels-feed {
       display: grid; gap: 14px; max-height: 68vh; overflow-y: auto;
       scroll-snap-type: y mandatory; padding-right: 4px;
@@ -64,13 +73,13 @@
       border-radius: 18px; overflow: hidden; display: grid;
     }
     .reel-media {
-      position: relative; aspect-ratio: 9 / 14; max-height: 440px; width: 100%;
+      position: relative; aspect-ratio: 9 / 14; max-height: 460px; width: 100%;
       background: #05080d; display: grid; place-items: center; overflow: hidden;
     }
     .reel-media video, .reel-media img { width: 100%; height: 100%; object-fit: cover; }
     .reel-overlay {
       position: absolute; inset: auto 0 0; padding: 14px;
-      background: linear-gradient(transparent, rgba(0,0,0,.85));
+      background: linear-gradient(transparent, rgba(0,0,0,.88));
       display: grid; gap: 8px;
     }
     .reel-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -104,7 +113,7 @@
     <div class="top">
       <div>
         <div style="font-weight:900;font-size:18px;">M-REELS SHORT</div>
-        <div class="muted" id="modeLine">Fotoğraf Denetçi • Dikey Akış • Konuşan Bulut</div>
+        <div class="muted" id="modeLine">Kamera & Sunucu Yükleme Hazır</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <div class="badge" id="planBadge">Ücretsiz Kredi: <strong>3</strong>/3</div>
@@ -113,26 +122,63 @@
     </div>
 
     <div class="err" id="errBox"></div>
+    <div class="info" id="infoBox"></div>
 
     <!-- VİTRİN -->
     <section class="view active" id="view-home">
       <div class="hero">
         <div class="pill-row">
-          <span class="pill">M-REELS SHORT Akış</span>
+          <span class="pill">Kamera & Galeri Yükleme</span>
           <span class="pill">E-Posta Bazlı Hak</span>
           <span class="pill">Konuşan Bulut AI</span>
         </div>
-        <h1>İlan fotoğrafın satıyor mu? 3 saniyede ölç, dikey akışta vitrine çıkar.</h1>
+        <h1>Videonu çek, ilan fotoğrafını ölç, M-REELS SHORT'ta yayınla.</h1>
         <div class="muted">
-          Kendi ürün kliplerini M-REELS SHORT içinde kaydır, fotoğrafını denetle ve raporu sesli dinle.
+          Telefon kamerasıyla doğrudan video veya fotoğraf çekip ücretsiz sunucuya (Cloudinary) yükle, akışta paylaş.
           Tavsiye niteliğindedir; %100 satış garantisi vermez.
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn" type="button" data-go="audit">Hemen Fotoğraf Tara</button>
           <button class="btn cyan" type="button" data-go="reels">M-REELS SHORT Aç</button>
+          <button class="btn" type="button" data-go="audit">Fotoğraf Denetle</button>
           <button class="btn secondary" type="button" data-go="plans">Paketleri İncele</button>
         </div>
       </div>
+    </section>
+
+    <!-- M-REELS SHORT -->
+    <section class="view" id="view-reels">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:900;font-size:18px;">M-REELS SHORT</div>
+            <div class="muted" id="cloudStatusLine">Ayarlar'da Cloudinary bilgilerini girince sunucuya yüklenir.</div>
+          </div>
+          <button class="btn secondary" type="button" id="resetReelsBtn">Varsayılan Akış</button>
+        </div>
+
+        <div class="upload-box">
+          <input id="reelTitle" placeholder="Başlık (örn: Ürün Tanıtım Klibi)" />
+          <input id="reelPitch" placeholder="Sesli not / açıklama (örn: Gün ışığında çok net)" />
+
+          <!-- Telefondan Kamera / Galeri Girişleri -->
+          <input id="camVideoInput" type="file" accept="video/*" capture="environment" style="display:none;" />
+          <input id="camPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          <input id="galleryInput" type="file" accept="video/*,image/*" style="display:none;" />
+
+          <div class="upload-actions">
+            <button class="btn cyan" type="button" id="openCamVideoBtn">Video Çek</button>
+            <button class="btn" type="button" id="openCamPhotoBtn">Fotoğraf Çek</button>
+            <button class="btn secondary" type="button" id="openGalleryBtn">Galeriden Seç</button>
+          </div>
+
+          <div class="progress-wrap" id="uploadProgWrap">
+            <div class="progress-bar" id="uploadProgBar"></div>
+          </div>
+          <div class="muted" id="uploadStatus">Çektiğin/seçtiğin medya anında akışta görünür.</div>
+        </div>
+      </div>
+
+      <div class="reels-feed" id="reelsFeed"></div>
     </section>
 
     <!-- DENETÇİ -->
@@ -140,7 +186,7 @@
       <label class="drop" id="dropZone" for="fileInput">
         <input type="file" id="fileInput" accept="image/*" style="display:none;" />
         <div style="font-size:16px;font-weight:800;">Ürün / İlan Fotoğrafı Seç veya Bırak</div>
-        <div class="muted" style="margin-top:6px;" id="statusText">Hak kontrolü yapılır; ücretsiz hak bitince PRO penceresi açılır</div>
+        <div class="muted" style="margin-top:6px;" id="statusText">Ücretsiz hak bitince PRO penceresi açılır</div>
       </label>
 
       <div id="resultArea">
@@ -176,30 +222,6 @@
           <pre id="jsonOut"></pre>
         </div>
       </div>
-    </section>
-
-    <!-- M-REELS SHORT -->
-    <section class="view" id="view-reels">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:900;font-size:18px;">M-REELS SHORT</div>
-            <div class="muted">Kendi kısa ürün/reklam videolarını ekle ve dikey kaydır.</div>
-          </div>
-          <button class="btn secondary" type="button" id="resetReelsBtn">Varsayılan Akış</button>
-        </div>
-
-        <div class="grid" style="margin-top:10px;">
-          <input id="reelTitle" placeholder="Klip başlığı (örn: Kulaklık Öncesi/Sonrası)" />
-          <input id="reelUrl" placeholder="MP4/WebM veya görsel URL (https://...)" />
-        </div>
-        <div class="row">
-          <input id="reelPitch" placeholder="Bulut sesli notu (örn: Bu ışıkla 2 kat daha net)" />
-          <button class="btn cyan" type="button" id="addReelBtn">Klip Ekle</button>
-        </div>
-      </div>
-
-      <div class="reels-feed" id="reelsFeed"></div>
     </section>
 
     <!-- PAKETLER -->
@@ -276,10 +298,25 @@
     <!-- AYARLAR -->
     <section class="view" id="view-settings">
       <div class="card">
-        <strong>Entitlements Doğrulama Endpointi (Sunucu / DB)</strong>
+        <strong>1. Video / Fotoğraf Sunucu Yükleme (Cloudinary - Ücretsiz)</strong>
         <div class="muted" style="margin-top:4px;">
-          Beklenen JSON: <code>{"active":true,"plan":"pro_monthly","expires_at":"2027-01-24"}</code>
+          Cloudinary'de ücretsiz hesap aç -> Settings -> Upload -> Unsigned Upload Preset oluştur.
+          Boş bırakırsan çekilen videolar yalnızca senin cihazında anlık önizlenir.
         </div>
+        <div class="grid" style="margin-top:10px;">
+          <div>
+            <label class="muted">Cloud Name</label>
+            <input id="cloudName" placeholder="örn: dxxxxxxxx" />
+          </div>
+          <div>
+            <label class="muted">Upload Preset (Unsigned)</label>
+            <input id="uploadPreset" placeholder="örn: mreels_unsigned" />
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+
+        <strong>2. Entitlements & Ödeme Linkleri</strong>
         <div class="grid" style="margin-top:10px;">
           <div>
             <label class="muted">Doğrulama URL (GET ?email=...)</label>
@@ -335,8 +372,8 @@
   <nav class="nav">
     <div class="nav-inner">
       <button type="button" class="active" data-go="home">Vitrin</button>
-      <button type="button" data-go="audit">Denetçi</button>
       <button type="button" data-go="reels">M-Reels</button>
+      <button type="button" data-go="audit">Denetçi</button>
       <button type="button" data-go="plans">Paketler</button>
       <button type="button" data-go="cloud">Bulut AI</button>
       <button type="button" data-go="settings">Ayarlar</button>
@@ -346,28 +383,25 @@
   <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const CFG_KEY = "mreels_cfg_v1";
-    const FREE_KEY = "mreels_free_v1";
-    const REELS_KEY = "mreels_items_v1";
+    const CFG_KEY = "mreels_cfg_v2";
+    const FREE_KEY = "mreels_free_v2";
+    const REELS_KEY = "mreels_items_v2";
 
     const DEFAULT_REELS = [
       {
         id: "r1",
         title: "İlan Fotoğrafı 3 Saniyede Nasıl Test Edilir?",
-        pitch: "Karanlık ve dağınık arka plan ilan tıklamasını düşürür. Denetçi sekmesinden kendi fotoğrafını yükle.",
-        type: "svg",
+        pitch: "Karanlık arka plan satışı düşürür. Denetçi sekmesinden test et.",
+        kind: "image",
         src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="540" height="840"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#14532d"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect x="70" y="190" width="400" height="360" rx="28" fill="#131a26" stroke="#22c55e" stroke-width="4"/><text x="270" y="340" text-anchor="middle" fill="#22c55e" font-size="44" font-weight="900">SKOR 89</text><text x="270" y="405" text-anchor="middle" fill="#e2e8f0" font-size="24">M-REELS SHORT</text></svg>`)
-      },
-      {
-        id: "r2",
-        title: "Konuşan Bulut ile Çoklu Dil Özet",
-        pitch: "Raporu Türkçe veya başka bir dilde sesli dinleyip satış konuşmanı hızlandır.",
-        type: "svg",
-        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="540" height="840"><rect width="100%" height="100%" fill="#0b1220"/><circle cx="270" cy="360" r="150" fill="#0ea5e9" opacity="0.22"/><text x="270" y="370" text-anchor="middle" fill="#7dd3fc" font-size="38" font-weight="900">BULUT AI</text></svg>`)
       }
     ];
 
-    let cfg = { entUrl: "", monthlyUrl: "", yearlyUrl: "", lang: "tr-TR", rate: 1.0, email: "" };
+    let cfg = {
+      cloudName: "", uploadPreset: "",
+      entUrl: "", monthlyUrl: "", yearlyUrl: "",
+      lang: "tr-TR", rate: 1.0, email: ""
+    };
     let freeCredits = 3;
     let remoteEnt = { active: false, plan: "free", expires_at: null };
     let reels = DEFAULT_REELS.slice();
@@ -383,14 +417,26 @@
 
     let lastReport = null;
     const errBox = document.getElementById("errBox");
+    const infoBox = document.getElementById("infoBox");
     const planBadge = document.getElementById("planBadge");
     const modeLine = document.getElementById("modeLine");
+    const cloudStatusLine = document.getElementById("cloudStatusLine");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const uploadProgWrap = document.getElementById("uploadProgWrap");
+    const uploadProgBar = document.getElementById("uploadProgBar");
     const paywall = document.getElementById("paywall");
     const paywallMsg = document.getElementById("paywallMsg");
 
     function showErr(e) {
+      infoBox.style.display = "none";
       errBox.style.display = "block";
       errBox.textContent = "Hata: " + (e && e.message ? e.message : String(e));
+    }
+    function showInfo(msg) {
+      errBox.style.display = "none";
+      infoBox.style.display = "block";
+      infoBox.textContent = msg;
+      setTimeout(() => { infoBox.style.display = "none"; }, 3500);
     }
 
     function goView(name) {
@@ -405,13 +451,23 @@
       return new Date(remoteEnt.expires_at).getTime() > Date.now();
     }
 
+    function hasCloudinary() {
+      return Boolean((cfg.cloudName || "").trim() && (cfg.uploadPreset || "").trim());
+    }
+
     function syncUI() {
       planBadge.innerHTML = isProActive()
         ? `Plan: <strong style="color:#facc15;">PRO (${cfg.email || "Hesap"})</strong>`
         : `Ücretsiz Kredi: <strong>${freeCredits}</strong>/3`;
-      modeLine.textContent = cfg.entUrl
-        ? `M-REELS SHORT • Sunucu Hak Kontrolü Aktif`
-        : `M-REELS SHORT • Demo Modu`;
+      modeLine.textContent = hasCloudinary()
+        ? `M-REELS SHORT • Cloudinary Yükleme Aktif`
+        : `M-REELS SHORT • Yerel Önizleme Modu`;
+      cloudStatusLine.textContent = hasCloudinary()
+        ? `Sunucu bağlantısı hazır (${cfg.cloudName}). Çekilen dosyalar buluta yüklenir.`
+        : `Sunucu ayarı boş. Ayarlar'dan Cloudinary girersen kalıcı yükleme olur.`;
+
+      document.getElementById("cloudName").value = cfg.cloudName || "";
+      document.getElementById("uploadPreset").value = cfg.uploadPreset || "";
       document.getElementById("entUrl").value = cfg.entUrl || "";
       document.getElementById("monthlyUrl").value = cfg.monthlyUrl || "";
       document.getElementById("yearlyUrl").value = cfg.yearlyUrl || "";
@@ -419,18 +475,20 @@
       document.getElementById("cloudLang").value = cfg.lang;
       document.getElementById("speechRate").value = cfg.rate;
       document.getElementById("accountEmail").value = cfg.email || "";
+
       try {
         localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
         localStorage.setItem(FREE_KEY, String(freeCredits));
-        localStorage.setItem(REELS_KEY, JSON.stringify(reels));
+        const persistable = reels.filter(x => !String(x.src || "").startsWith("blob:"));
+        localStorage.setItem(REELS_KEY, JSON.stringify(persistable.length ? persistable : DEFAULT_REELS));
       } catch {}
     }
 
-    // M-REELS SHORT Render
+    // M-REELS Render
     function renderReels() {
       const feed = document.getElementById("reelsFeed");
       feed.innerHTML = reels.map((item, idx) => {
-        const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(item.src || "");
+        const isVideo = item.kind === "video" || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(item.src || "");
         const media = isVideo
           ? `<video src="${item.src}" controls playsinline loop preload="metadata"></video>`
           : `<img src="${item.src}" alt="${item.title}" />`;
@@ -462,22 +520,93 @@
       }));
     }
 
-    document.getElementById("addReelBtn").addEventListener("click", () => {
-      const title = document.getElementById("reelTitle").value.trim();
-      const src = document.getElementById("reelUrl").value.trim();
-      const pitch = document.getElementById("reelPitch").value.trim();
-      if (!title || !/^https?:\/\//i.test(src)) {
-        showErr("Klip eklemek için başlık ve geçerli https:// video/görsel URL gir.");
+    // Kamera & Galeri Butonları
+    const camVideoInput = document.getElementById("camVideoInput");
+    const camPhotoInput = document.getElementById("camPhotoInput");
+    const galleryInput = document.getElementById("galleryInput");
+
+    document.getElementById("openCamVideoBtn").addEventListener("click", () => camVideoInput.click());
+    document.getElementById("openCamPhotoBtn").addEventListener("click", () => camPhotoInput.click());
+    document.getElementById("openGalleryBtn").addEventListener("click", () => galleryInput.click());
+
+    function handleMediaPicked(file) {
+      if (!file) return;
+      errBox.style.display = "none";
+      const isVideo = file.type.startsWith("video/");
+      const title = document.getElementById("reelTitle").value.trim() || (isVideo ? "Yeni Video Klibi" : "Yeni Ürün Fotoğrafı");
+      const pitch = document.getElementById("reelPitch").value.trim() || "M-REELS SHORT'tan paylaşıldı.";
+
+      if (!hasCloudinary()) {
+        const blobUrl = URL.createObjectURL(file);
+        reels.unshift({ id: "loc_" + Date.now(), title, pitch, kind: isVideo ? "video" : "image", src: blobUrl });
+        document.getElementById("reelTitle").value = "";
+        document.getElementById("reelPitch").value = "";
+        uploadStatus.textContent = "Yerel önizlemeye eklendi. Kalıcı sunucu yüklemesi için Ayarlar'dan Cloudinary gir.";
+        renderReels();
+        showInfo("Medya yerel önizleme olarak akışa eklendi.");
         return;
       }
-      errBox.style.display = "none";
-      reels.unshift({ id: "r_" + Date.now(), title, src, pitch: pitch || "M-REELS SHORT klibi." });
-      document.getElementById("reelTitle").value = "";
-      document.getElementById("reelUrl").value = "";
-      document.getElementById("reelPitch").value = "";
-      syncUI();
-      renderReels();
-    });
+
+      uploadStatus.textContent = `Sunucuya yükleniyor: ${file.name}`;
+      uploadProgWrap.style.display = "block";
+      uploadProgBar.style.width = "0%";
+
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", cfg.uploadPreset.trim());
+
+      const xhr = new XMLHttpRequest();
+      const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName.trim())}/auto/upload`;
+      xhr.open("POST", endpoint);
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          uploadProgBar.style.width = pct + "%";
+          uploadStatus.textContent = `Yükleniyor... %${pct}`;
+        }
+      };
+
+      xhr.onload = () => {
+        uploadProgWrap.style.display = "none";
+        try {
+          const res = JSON.parse(xhr.responseText || "{}");
+          if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) {
+            reels.unshift({
+              id: res.public_id || ("cld_" + Date.now()),
+              title,
+              pitch,
+              kind: res.resource_type === "video" ? "video" : "image",
+              src: res.secure_url
+            });
+            document.getElementById("reelTitle").value = "";
+            document.getElementById("reelPitch").value = "";
+            uploadStatus.textContent = "Sunucuya yüklendi ve akışta yayınlandı!";
+            syncUI();
+            renderReels();
+            showInfo("Video/Fotoğraf sunucuya başarıyla yüklendi!");
+          } else {
+            showErr(res.error?.message || `Yükleme başarısız (HTTP ${xhr.status})`);
+            uploadStatus.textContent = "Yükleme hatası.";
+          }
+        } catch (e) {
+          showErr(e);
+          uploadStatus.textContent = "Yanıt okunamadı.";
+        }
+      };
+
+      xhr.onerror = () => {
+        uploadProgWrap.style.display = "none";
+        uploadStatus.textContent = "Bağlantı hatası.";
+        showErr("Sunucuya bağlanılamadı.");
+      };
+
+      xhr.send(fd);
+    }
+
+    camVideoInput.addEventListener("change", () => { handleMediaPicked(camVideoInput.files?.[0]); camVideoInput.value = ""; });
+    camPhotoInput.addEventListener("change", () => { handleMediaPicked(camPhotoInput.files?.[0]); camPhotoInput.value = ""; });
+    galleryInput.addEventListener("change", () => { handleMediaPicked(galleryInput.files?.[0]); galleryInput.value = ""; });
 
     document.getElementById("resetReelsBtn").addEventListener("click", () => {
       reels = DEFAULT_REELS.slice();
@@ -524,14 +653,16 @@
     document.getElementById("payYearlyBtn").addEventListener("click", () => startCheckout("yearly"));
 
     document.getElementById("saveSettings").addEventListener("click", () => {
+      cfg.cloudName = document.getElementById("cloudName").value.trim();
+      cfg.uploadPreset = document.getElementById("uploadPreset").value.trim();
       cfg.entUrl = document.getElementById("entUrl").value.trim();
       cfg.monthlyUrl = document.getElementById("monthlyUrl").value.trim();
       cfg.yearlyUrl = document.getElementById("yearlyUrl").value.trim();
       cfg.lang = document.getElementById("defaultLang").value;
       cfg.rate = Math.max(0.7, Math.min(1.4, parseFloat(document.getElementById("speechRate").value) || 1.0));
       syncUI();
-      if (cfg.email && cfg.entUrl) verifyEntitlement(cfg.email);
-      goView("home");
+      showInfo("Ayarlar kaydedildi.");
+      goView("reels");
     });
 
     // TTS
