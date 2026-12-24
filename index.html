@@ -3,30 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fotoğraf Denetçi v3 — Menü & Konuşan Bulut</title>
+  <title>Fotoğraf Denetçi v4 — Reklam & Satış Hazır</title>
   <style>
     :root {
       --bg: #0b0f17; --card: #131a26; --card-2: #192233;
       --text: #eef2f7; --muted: #9aa7bd; --accent: #22c55e;
-      --cyan: #38bdf8; --warn: #f59e0b; --bad: #ef4444; --line: #263248;
+      --cyan: #38bdf8; --gold: #facc15; --warn: #f59e0b; --bad: #ef4444; --line: #263248;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 86px; }
-    .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 88px; }
+    .wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 14px; }
     .top, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .badge { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
     .badge strong { color: var(--accent); }
-    .btn { border: 0; border-radius: 11px; padding: 10px 14px; font-weight: 700; cursor: pointer; background: var(--accent); color: #052e16; }
+    .btn { border: 0; border-radius: 11px; padding: 11px 14px; font-weight: 800; cursor: pointer; background: var(--accent); color: #052e16; }
     .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn.cyan { background: var(--cyan); color: #042030; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .menu-tile {
-      text-align: left; background: linear-gradient(180deg, #162033, #111824);
-      border: 1px solid var(--line); border-radius: 16px; padding: 16px; cursor: pointer; color: var(--text);
-      display: grid; gap: 6px;
+    .btn.gold { background: var(--gold); color: #1f1600; }
+    .hero {
+      background: radial-gradient(circle at 80% 15%, rgba(34,197,94,.20), rgba(56,189,248,.10) 45%, var(--card) 82%);
+      border: 1px solid #2b3d59; border-radius: 18px; padding: 20px; display: grid; gap: 12px;
     }
-    .menu-tile:hover { border-color: var(--cyan); }
+    .hero h1 { margin: 0; font-size: 24px; line-height: 1.15; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { font-size: 12px; background: rgba(7,10,15,.65); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; color: #dbeafe; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .plan {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      display: grid; gap: 8px; align-content: start;
+    }
+    .plan.featured { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(250,204,21,.25); }
+    .price { font-size: 28px; font-weight: 900; }
     .view { display: none; gap: 14px; }
     .view.active { display: grid; }
     .drop { background: var(--card); border: 2px dashed var(--line); border-radius: 16px; padding: 24px 16px; text-align: center; cursor: pointer; display: block; }
@@ -38,12 +46,12 @@
       border-radius: 11px; padding: 10px; font-size: 13px;
     }
     img.preview { width: 100%; max-height: 290px; object-fit: contain; border-radius: 12px; background: #070a0f; }
-    .score { font-size: 40px; font-weight: 800; line-height: 1; }
+    .score { font-size: 42px; font-weight: 900; line-height: 1; }
     .muted { color: var(--muted); font-size: 13px; }
     .metric { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
     .metric:last-child { border-bottom: 0; }
     .ok { color: var(--accent); } .mid { color: var(--warn); } .low { color: var(--bad); }
-    ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+    ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; }
     pre { margin: 0; background: #070a0f; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12px; overflow: auto; color: #cbd5e1; }
     .err { display: none; background: #2a1115; border: 1px solid #ef4444; color: #fecaca; border-radius: 12px; padding: 12px; font-size: 13px; white-space: pre-wrap; }
     #resultArea { display: none; gap: 12px; }
@@ -51,27 +59,38 @@
 
     /* Konuşan Bulut */
     .cloud-stage {
-      display: grid; place-items: center; gap: 10px; padding: 22px 12px;
-      background: radial-gradient(circle at 50% 35%, rgba(56,189,248,.18), rgba(19,26,38,.95) 70%);
+      display: grid; place-items: center; gap: 10px; padding: 20px 12px;
+      background: radial-gradient(circle at 50% 35%, rgba(56,189,248,.20), rgba(19,26,38,.95) 72%);
       border: 1px solid var(--line); border-radius: 18px;
     }
-    .cloud-svg { width: 220px; height: 130px; animation: floatCloud 3.2s ease-in-out infinite; }
+    .cloud-svg { width: 210px; height: 124px; animation: floatCloud 3.2s ease-in-out infinite; }
     .cloud-svg.speaking { animation: speakPulse .42s ease-in-out infinite alternate; }
-    .mouth { transform-origin: 110px 84px; transition: .12s; }
+    .mouth { transform-origin: 110px 84px; }
     .speaking .mouth { animation: talkMouth .22s ease-in-out infinite alternate; }
     @keyframes floatCloud { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
     @keyframes speakPulse { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
     @keyframes talkMouth { 0% { transform: scaleY(.45); } 100% { transform: scaleY(1.45); } }
 
+    /* Paywall Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
+      place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--gold);
+      border-radius: 18px; padding: 18px; display: grid; gap: 12px;
+    }
+
     .nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(11,15,23,.94); backdrop-filter: blur(10px);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(11,15,23,.95); backdrop-filter: blur(10px);
       border-top: 1px solid var(--line); padding: 10px 12px;
     }
-    .nav-inner { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .nav-inner { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .nav button {
       background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
-      border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 11px; padding: 9px 4px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .nav button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
   </style>
@@ -80,36 +99,44 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <div style="font-weight:800;font-size:18px;">Fotoğraf Denetçi v3</div>
-        <div class="muted" id="modeLine">Ana Menü • Yerel Ölçüm</div>
+        <div style="font-weight:900;font-size:18px;">Fotoğraf Denetçi v4</div>
+        <div class="muted" id="modeLine">Reklam & Abonelik Vitrin Modu</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <div class="badge" id="planBadge">Ücretsiz Kredi: <strong>3</strong>/3</div>
-        <button class="btn secondary" id="upgradeBtn" type="button">Aylık Pro (Simüle)</button>
+        <button class="btn gold" id="openPaywallTop" type="button">PRO'ya Geç</button>
       </div>
     </div>
 
     <div class="err" id="errBox"></div>
 
-    <!-- ANA MENÜ -->
+    <!-- VİTRİN / ANA MENÜ -->
     <section class="view active" id="view-home">
-      <div class="card">
-        <div style="font-weight:800;font-size:17px;">Ana Menü</div>
-        <div class="muted" style="margin-top:4px;">İlan görselini denetle, konuşan bulut asistanı dinle veya dil/API ayarlarını yönet.</div>
-        <div class="menu-grid" style="margin-top:14px;">
-          <button class="menu-tile" type="button" data-go="audit">
-            <strong style="font-size:15px;">1. Fotoğraf Denetçi</strong>
-            <span class="muted">Parlaklık, kontrast, keskinlik, Vision JSON ve skor.</span>
-          </button>
-          <button class="menu-tile" type="button" data-go="cloud">
-            <strong style="font-size:15px;color:var(--cyan);">2. Konuşan Bulut AI</strong>
-            <span class="muted">Raporu seçtiğin dilde sesli okuyan bulut ekranı.</span>
-          </button>
-          <button class="menu-tile" type="button" data-go="settings">
-            <strong style="font-size:15px;">3. Diller & API</strong>
-            <span class="muted">Ses dili, konuşma hızı ve test Vision anahtarı.</span>
-          </button>
+      <div class="hero">
+        <div class="pill-row">
+          <span class="pill">Reklam Vitrinine Hazır</span>
+          <span class="pill">Konuşan Bulut AI</span>
+          <span class="pill">İzin Riski Yok</span>
         </div>
+        <h1>İlan fotoğrafın satıyor mu? 3 saniyede ölç, sesli rapor al.</h1>
+        <div class="muted">
+          Ürün, ikinci el veya vitrin görselini yükle; ışık, kontrast, keskinlik ve JSON raporunu gör.
+          Tavsiye niteliğindedir; %100 satış garantisi vermez.
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn" type="button" data-go="audit">Hemen Fotoğraf Tara</button>
+          <button class="btn cyan" type="button" id="demoScanBtn">Örnek Raporu Gör</button>
+          <button class="btn secondary" type="button" data-go="plans">Paketleri İncele</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Neden Ödeme Yapılır?</strong>
+        <ul>
+          <li><strong>Satış öncesi kontrol:</strong> Karanlık veya bulanık ilanla zaman kaybetme.</li>
+          <li><strong>Konuşan Bulut:</strong> Raporu Türkçe dahil seçili dilde sesli dinle.</li>
+          <li><strong>Tek hesap mantığı:</strong> Web ve mobil erişimi tek hak tablosunda birleştir.</li>
+        </ul>
       </div>
     </section>
 
@@ -117,8 +144,8 @@
     <section class="view" id="view-audit">
       <label class="drop" id="dropZone" for="fileInput">
         <input type="file" id="fileInput" accept="image/*" style="display:none;" />
-        <div style="font-size:16px;font-weight:700;">Ürün / İlan Fotoğrafı Seç veya Bırak</div>
-        <div class="muted" style="margin-top:6px;" id="statusText">Arka plan izleme yok — yalnızca seçtiğin görsel ölçülür</div>
+        <div style="font-size:16px;font-weight:800;">Ürün / İlan Fotoğrafı Seç veya Bırak</div>
+        <div class="muted" style="margin-top:6px;" id="statusText">Ücretsiz hakkın bitince PRO penceresi açılır</div>
       </label>
 
       <div id="resultArea">
@@ -158,13 +185,41 @@
       </div>
     </section>
 
+    <!-- PAKETLER / ABONELİK -->
+    <section class="view" id="view-plans">
+      <div class="card">
+        <div style="font-weight:900;font-size:18px;">Abonelik Planları</div>
+        <div class="muted" style="margin-top:4px;">Reklamdan gelen kullanıcıyı doğrudan ödeme bağlantına yönlendirir.</div>
+        <div class="plans" style="margin-top:14px;">
+          <div class="plan">
+            <div class="badge">Başlangıç</div>
+            <div class="price">₺0</div>
+            <div class="muted">3 ücretsiz analiz + temel metrikler</div>
+            <button class="btn secondary" type="button" data-go="audit">Ücretsiz Dene</button>
+          </div>
+          <div class="plan featured">
+            <div class="badge" style="color:var(--gold);">En Popüler</div>
+            <div class="price">₺199 <span class="muted" style="font-size:13px;">/ ay</span></div>
+            <div class="muted">Sınırsız tarama + Konuşan Bulut + JSON kopyalama</div>
+            <button class="btn gold" type="button" data-buy="monthly">Aylık PRO Al</button>
+          </div>
+          <div class="plan">
+            <div class="badge">Yıllık Avantaj</div>
+            <div class="price">₺1.490 <span class="muted" style="font-size:13px;">/ yıl</span></div>
+            <div class="muted">2 ay bedava + öncelikli Vision raporu</div>
+            <button class="btn" type="button" data-buy="yearly">Yıllık PRO Al</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- KONUŞAN BULUT -->
     <section class="view" id="view-cloud">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <div style="font-weight:800;font-size:17px;">Konuşan Bulut AI</div>
-            <div class="muted" id="cloudState">Hazır • Dinlemeye bekliyor</div>
+            <div class="muted" id="cloudState">Hazır</div>
           </div>
           <select id="cloudLang" style="max-width:190px;">
             <option value="tr-TR">Türkçe (tr-TR)</option>
@@ -177,7 +232,7 @@
         </div>
 
         <div class="cloud-stage" style="margin-top:12px;">
-          <svg class="cloud-svg" id="cloudSvg" viewBox="0 0 220 130" aria-label="Konuşan Bulut">
+          <svg class="cloud-svg" id="cloudSvg" viewBox="0 0 220 130">
             <defs>
               <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#e0f2fe" />
@@ -189,12 +244,12 @@
             <circle cx="132" cy="70" r="6" fill="#0f172a"/>
             <ellipse class="mouth" cx="110" cy="85" rx="12" ry="6" fill="#0f172a"/>
           </svg>
-          <div class="muted" id="voiceInfo">Ses motoru kontrol ediliyor...</div>
+          <div class="muted" id="voiceInfo">Ses kontrol ediliyor...</div>
         </div>
 
         <div style="margin-top:12px;">
           <label class="muted">Bulutun Söyleyeceği Metin</label>
-          <textarea id="cloudText" rows="4">Merhaba! Ben Fotoğraf Denetçi bulutu. Önce bir ürün fotoğrafı tara, sonra raporunu seçtiğin dilde sesli anlatayım.</textarea>
+          <textarea id="cloudText" rows="3">Merhaba! Ben Fotoğraf Denetçi bulutu. İlan fotoğrafını tara, puanını sesli okuyayım.</textarea>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -205,10 +260,24 @@
       </div>
     </section>
 
-    <!-- DİLLER & API -->
+    <!-- AYARLAR & ÖDEME LİNKİ -->
     <section class="view" id="view-settings">
       <div class="card">
-        <strong>Konuşma & Dil Ayarları</strong>
+        <strong>Ödeme Bağlantıları (Shopier / PayTR / Stripe)</strong>
+        <div class="grid" style="margin-top:10px;">
+          <div>
+            <label class="muted">Aylık Ödeme Linki</label>
+            <input id="monthlyUrl" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="muted">Yıllık Ödeme Linki</label>
+            <input id="yearlyUrl" placeholder="https://..." />
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+
+        <strong>Ses & Test Vision</strong>
         <div class="grid" style="margin-top:10px;">
           <div>
             <label class="muted">Varsayılan Dil</label>
@@ -222,16 +291,9 @@
             </select>
           </div>
           <div>
-            <label class="muted">Konuşma Hızı (0.7 - 1.4)</label>
+            <label class="muted">Konuşma Hızı</label>
             <input id="speechRate" type="number" step="0.1" min="0.7" max="1.4" value="1.0" />
           </div>
-        </div>
-
-        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
-
-        <strong>Test Vision Bağlantısı</strong>
-        <div class="muted" style="margin-top:4px;">Canlı yayında API anahtarını tarayıcıda tutma; kendi backend/proxy adresine taşı.</div>
-        <div class="grid" style="margin-top:10px;">
           <div>
             <label class="muted">Sağlayıcı</label>
             <select id="provider">
@@ -245,17 +307,37 @@
           </div>
         </div>
         <div class="row">
-          <input id="apiKey" type="password" placeholder="AIza... (isteğe bağlı test anahtarı)" />
+          <input id="apiKey" type="password" placeholder="AIza... (sadece yerel test)" />
           <button class="btn" id="saveSettings" type="button">Kaydet</button>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- PAYWALL MODAL -->
+  <div class="modal-bg" id="paywall">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:18px;color:var(--gold);">PRO Abonelik</strong>
+        <button class="btn secondary" id="closePaywall" type="button" style="padding:6px 10px;">Kapat</button>
+      </div>
+      <div class="muted" id="paywallMsg">Ücretsiz kredin bitti veya PRO özelliklerini açmak istiyorsun.</div>
+      <div style="display:grid;gap:8px;">
+        <button class="btn gold" type="button" id="payMonthlyBtn">Aylık PRO'ya Git (₺199/ay)</button>
+        <button class="btn" type="button" id="payYearlyBtn">Yıllık PRO'ya Git (₺1.490/yıl)</button>
+      </div>
+      <div class="row">
+        <input id="promoCode" placeholder="Test aktivasyon kodu (örn: MEDUSA-PRO)" />
+        <button class="btn secondary" id="applyCode" type="button">Aktif Et (Test)</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="nav">
     <div class="nav-inner">
-      <button type="button" class="active" data-go="home">Menü</button>
+      <button type="button" class="active" data-go="home">Vitrin</button>
       <button type="button" data-go="audit">Denetçi</button>
+      <button type="button" data-go="plans">Paketler</button>
       <button type="button" data-go="cloud">Bulut AI</button>
       <button type="button" data-go="settings">Ayarlar</button>
     </div>
@@ -264,33 +346,26 @@
   <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const ENT_KEY = "foto_denetci_ent_v3";
-    const CFG_KEY = "foto_denetci_cfg_v3";
+    const ENT_KEY = "foto_denetci_ent_v4";
+    const CFG_KEY = "foto_denetci_cfg_v4";
 
     let ent = { plan: "free", credits: 3 };
-    let cfg = { provider: "local", model: "gemini-2.5-flash", apiKey: "", lang: "tr-TR", rate: 1.0 };
+    let cfg = {
+      provider: "local", model: "gemini-2.5-flash", apiKey: "",
+      lang: "tr-TR", rate: 1.0, monthlyUrl: "", yearlyUrl: ""
+    };
     try {
       const e = JSON.parse(localStorage.getItem(ENT_KEY) || "null");
       if (e && typeof e.credits === "number") ent = e;
       const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-      if (c && c.provider) cfg = { ...cfg, ...c };
+      if (c) cfg = { ...cfg, ...c };
     } catch {}
 
     let lastReport = null;
-
     const errBox = document.getElementById("errBox");
     const planBadge = document.getElementById("planBadge");
-    const modeLine = document.getElementById("modeLine");
-    const upgradeBtn = document.getElementById("upgradeBtn");
-    const cloudLang = document.getElementById("cloudLang");
-    const defaultLang = document.getElementById("defaultLang");
-    const speechRate = document.getElementById("speechRate");
-    const providerEl = document.getElementById("provider");
-    const modelEl = document.getElementById("model");
-    const apiKeyEl = document.getElementById("apiKey");
-    const cloudSvg = document.getElementById("cloudSvg");
-    const cloudState = document.getElementById("cloudState");
-    const voiceInfo = document.getElementById("voiceInfo");
+    const paywall = document.getElementById("paywall");
+    const paywallMsg = document.getElementById("paywallMsg");
 
     function showErr(e) {
       errBox.style.display = "block";
@@ -303,22 +378,50 @@
     }
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => goView(el.dataset.go)));
 
+    function openPaywall(msg) {
+      paywallMsg.textContent = msg || "Sınırsız tarama ve Konuşan Bulut için PRO seç.";
+      paywall.classList.add("open");
+    }
+    document.getElementById("openPaywallTop").addEventListener("click", () => openPaywall());
+    document.getElementById("closePaywall").addEventListener("click", () => paywall.classList.remove("open"));
+
+    function startCheckout(type) {
+      const url = type === "yearly" ? cfg.yearlyUrl : cfg.monthlyUrl;
+      if (url && /^https?:\/\//i.test(url.trim())) {
+        window.open(url.trim(), "_blank", "noopener");
+      } else {
+        openPaywall("Henüz ödeme linki eklenmemiş. Ayarlar sekmesinden Shopier/PayTR/Stripe linkini gir veya test kodu ile aç.");
+      }
+    }
+    document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => startCheckout(b.dataset.buy)));
+    document.getElementById("payMonthlyBtn").addEventListener("click", () => startCheckout("monthly"));
+    document.getElementById("payYearlyBtn").addEventListener("click", () => startCheckout("yearly"));
+
+    document.getElementById("applyCode").addEventListener("click", () => {
+      const code = document.getElementById("promoCode").value.trim().toUpperCase();
+      if (code === "MEDUSA-PRO") {
+        ent.plan = "pro_monthly";
+        syncUI();
+        paywall.classList.remove("open");
+      } else {
+        paywallMsg.textContent = "Geçersiz test kodu. Demo için MEDUSA-PRO yazabilirsin.";
+      }
+    });
+
     function syncUI() {
       if (ent.plan === "pro_monthly") {
-        planBadge.innerHTML = 'Plan: <strong style="color:#22c55e;">PRO AYLIK</strong>';
-        upgradeBtn.textContent = "Ücretsiz Moda Dön";
+        planBadge.innerHTML = 'Plan: <strong style="color:#facc15;">PRO AKTİF</strong>';
       } else {
         planBadge.innerHTML = `Ücretsiz Kredi: <strong>${ent.credits}</strong>/3`;
-        upgradeBtn.textContent = "Aylık Pro (Simüle)";
       }
-      cloudLang.value = cfg.lang;
-      defaultLang.value = cfg.lang;
-      speechRate.value = cfg.rate;
-      providerEl.value = cfg.provider;
-      modelEl.value = cfg.model;
-      apiKeyEl.value = cfg.apiKey;
-      const live = cfg.provider === "gemini" && cfg.apiKey.trim().length > 10;
-      modeLine.textContent = live ? `Canlı Vision (${cfg.model}) • ${cfg.lang}` : `Yerel Ölçüm • ${cfg.lang}`;
+      document.getElementById("monthlyUrl").value = cfg.monthlyUrl || "";
+      document.getElementById("yearlyUrl").value = cfg.yearlyUrl || "";
+      document.getElementById("cloudLang").value = cfg.lang;
+      document.getElementById("defaultLang").value = cfg.lang;
+      document.getElementById("speechRate").value = cfg.rate;
+      document.getElementById("provider").value = cfg.provider;
+      document.getElementById("model").value = cfg.model;
+      document.getElementById("apiKey").value = cfg.apiKey;
       try {
         localStorage.setItem(ENT_KEY, JSON.stringify(ent));
         localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
@@ -326,44 +429,35 @@
     }
     syncUI();
 
-    upgradeBtn.addEventListener("click", () => {
-      ent.plan = ent.plan === "pro_monthly" ? "free" : "pro_monthly";
-      if (ent.plan === "free" && ent.credits <= 0) ent.credits = 1;
-      syncUI();
-    });
-
-    cloudLang.addEventListener("change", () => { cfg.lang = cloudLang.value; syncUI(); });
     document.getElementById("saveSettings").addEventListener("click", () => {
-      cfg.lang = defaultLang.value;
-      cfg.rate = Math.max(0.7, Math.min(1.4, parseFloat(speechRate.value) || 1.0));
-      cfg.provider = providerEl.value;
-      cfg.model = modelEl.value.trim() || "gemini-2.5-flash";
-      cfg.apiKey = apiKeyEl.value.trim();
+      cfg.monthlyUrl = document.getElementById("monthlyUrl").value.trim();
+      cfg.yearlyUrl = document.getElementById("yearlyUrl").value.trim();
+      cfg.lang = document.getElementById("defaultLang").value;
+      cfg.rate = Math.max(0.7, Math.min(1.4, parseFloat(document.getElementById("speechRate").value) || 1.0));
+      cfg.provider = document.getElementById("provider").value;
+      cfg.model = document.getElementById("model").value.trim() || "gemini-2.5-flash";
+      cfg.apiKey = document.getElementById("apiKey").value.trim();
       syncUI();
-      goView("cloud");
+      goView("plans");
     });
 
-    // Ses motoru (TTS)
+    // Ses motoru
+    const cloudSvg = document.getElementById("cloudSvg");
+    const cloudState = document.getElementById("cloudState");
+    const voiceInfo = document.getElementById("voiceInfo");
+    const cloudLang = document.getElementById("cloudLang");
+
     function refreshVoices() {
-      if (!("speechSynthesis" in window)) {
-        voiceInfo.textContent = "Bu tarayıcıda ses sentezi desteklenmiyor.";
-        return;
-      }
+      if (!("speechSynthesis" in window)) { voiceInfo.textContent = "Ses desteği yok."; return; }
       const voices = speechSynthesis.getVoices() || [];
-      const match = voices.find(v => v.lang.toLowerCase().startsWith(cloudLang.value.slice(0, 2).toLowerCase()));
-      voiceInfo.textContent = match ? `Ses bulundu: ${match.name} (${match.lang})` : `Varsayılan ses kullanılacak (${cloudLang.value})`;
+      const v = voices.find(x => x.lang.toLowerCase().startsWith(cloudLang.value.slice(0, 2).toLowerCase()));
+      voiceInfo.textContent = v ? `Ses: ${v.name} (${v.lang})` : `Varsayılan (${cloudLang.value})`;
     }
-    if ("speechSynthesis" in window) {
-      refreshVoices();
-      speechSynthesis.onvoiceschanged = refreshVoices;
-    }
-    cloudLang.addEventListener("change", refreshVoices);
+    if ("speechSynthesis" in window) { refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+    cloudLang.addEventListener("change", () => { cfg.lang = cloudLang.value; syncUI(); refreshVoices(); });
 
     function speakText(text) {
-      if (!("speechSynthesis" in window)) {
-        cloudState.textContent = "Ses desteği yok; metin ekranda gösteriliyor.";
-        return;
-      }
+      if (!("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = cloudLang.value;
@@ -371,32 +465,58 @@
       const voices = speechSynthesis.getVoices() || [];
       const v = voices.find(x => x.lang.toLowerCase().startsWith(cloudLang.value.slice(0, 2).toLowerCase()));
       if (v) u.voice = v;
-      u.onstart = () => { cloudSvg.classList.add("speaking"); cloudState.textContent = `Konuşuyor (${u.lang})...`; };
+      u.onstart = () => { cloudSvg.classList.add("speaking"); cloudState.textContent = "Konuşuyor..."; };
       u.onend = u.onerror = () => { cloudSvg.classList.remove("speaking"); cloudState.textContent = "Hazır"; };
       speechSynthesis.speak(u);
     }
 
-    document.getElementById("speakBtn").addEventListener("click", () => {
-      const txt = document.getElementById("cloudText").value.trim();
-      if (txt) speakText(txt);
-    });
+    document.getElementById("speakBtn").addEventListener("click", () => speakText(document.getElementById("cloudText").value.trim()));
     document.getElementById("stopBtn").addEventListener("click", () => {
       if ("speechSynthesis" in window) speechSynthesis.cancel();
       cloudSvg.classList.remove("speaking");
       cloudState.textContent = "Susturuldu";
     });
 
-    function buildSpeechFromReport(r) {
-      if (!r) return "Henüz bir fotoğraf analizi yapılmadı.";
-      const rec = (r.vision?.recommendations || [])[0] || "";
-      return `Genel puan ${r.scores.total}. Parlaklık ${r.scores.brightness}, keskinlik ${r.scores.sharpness}. ${r.vision?.verdict || ""}. ${rec}`;
+    function renderReport(report, previewSrc) {
+      lastReport = report;
+      document.getElementById("preview").src = previewSrc;
+      document.getElementById("meta").textContent = `${report.image.name} • ${report.image.width}x${report.image.height} • ${report.image.sizeKB} KB`;
+      document.getElementById("totalScore").textContent = report.scores.total;
+      document.getElementById("verdict").textContent = `${report.vision.verdict} (${report.vision.source})`;
+      const fmt = v => `<span class="${v >= 75 ? "ok" : v >= 50 ? "mid" : "low"}">${v}/100</span>`;
+      document.getElementById("mBright").innerHTML = fmt(report.scores.brightness);
+      document.getElementById("mContrast").innerHTML = fmt(report.scores.contrast);
+      document.getElementById("mSharp").innerHTML = fmt(report.scores.sharpness);
+      document.getElementById("mRes").innerHTML = fmt(report.scores.resolution);
+      document.getElementById("tips").innerHTML = (report.vision.recommendations || []).map(t => `<li>${t}</li>`).join("");
+      document.getElementById("jsonOut").textContent = JSON.stringify(report, null, 2);
+      document.getElementById("resultArea").classList.add("show");
     }
 
+    document.getElementById("demoScanBtn").addEventListener("click", () => {
+      const demo = {
+        plan: ent.plan,
+        disclaimer: "Örnek rapor — tavsiye niteliğindedir.",
+        image: { name: "ornek_urun.jpg", width: 1080, height: 1080, sizeKB: 240 },
+        scores: { brightness: 86, contrast: 82, sharpness: 90, resolution: 100, total: 89 },
+        vision: {
+          source: "demo_preview",
+          verdict: "Vitrin için güçlü",
+          recommendations: ["İlk karede ürün ortalanmış.", "Arka plan sade; fiyat etiketi okunuyor."]
+        }
+      };
+      const svg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#111827"/><rect x="150" y="75" width="300" height="250" rx="24" fill="#22c55e"/><text x="300" y="212" text-anchor="middle" fill="#052e16" font-size="34" font-weight="800">ORNEK URUN</text></svg>`);
+      goView("audit");
+      renderReport(demo, svg);
+    });
+
     document.getElementById("useLastReport").addEventListener("click", () => {
-      document.getElementById("cloudText").value = buildSpeechFromReport(lastReport);
+      if (!lastReport) return;
+      document.getElementById("cloudText").value = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}. ${(lastReport.vision.recommendations || [])[0] || ""}`;
     });
     document.getElementById("sendToCloud").addEventListener("click", () => {
-      const txt = buildSpeechFromReport(lastReport);
+      if (!lastReport) return;
+      const txt = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}. ${(lastReport.vision.recommendations || [])[0] || ""}`;
       document.getElementById("cloudText").value = txt;
       goView("cloud");
       speakText(txt);
@@ -406,15 +526,12 @@
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const statusText = document.getElementById("statusText");
-    const resultArea = document.getElementById("resultArea");
-
     ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add("drag"); }));
     ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove("drag"); }));
     dropZone.addEventListener("drop", e => { const f = e.dataTransfer?.files?.[0]; if (f) runAudit(f); });
     fileInput.addEventListener("change", () => { if (fileInput.files?.[0]) runAudit(fileInput.files[0]); });
 
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-
     function measure(img) {
       const c = document.getElementById("workCanvas");
       const ctx = c.getContext("2d", { willReadFrequently: true });
@@ -423,7 +540,6 @@
       const h = Math.max(1, Math.round(img.height * scale));
       c.width = w; c.height = h;
       ctx.drawImage(img, 0, 0, w, h);
-
       const d = ctx.getImageData(0, 0, w, h).data;
       const lum = new Float32Array(w * h);
       let sum = 0, sumSq = 0;
@@ -433,18 +549,14 @@
       }
       const mean = sum / lum.length;
       const contrast = Math.sqrt(Math.max(0, sumSq / lum.length - mean * mean));
-
       let edge = 0, count = 0;
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const idx = y * w + x;
-          edge += Math.abs(lum[idx + 1] - lum[idx - 1]) + Math.abs(lum[idx + w] - lum[idx - w]);
-          count++;
-        }
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const idx = y * w + x;
+        edge += Math.abs(lum[idx + 1] - lum[idx - 1]) + Math.abs(lum[idx + w] - lum[idx - w]);
+        count++;
       }
       const sharpness = edge / Math.max(1, count);
       const minDim = Math.min(img.width, img.height);
-
       const scores = {
         brightness: Math.round(clamp(100 - Math.abs(mean - 135) * 0.9, 0, 100)),
         contrast: Math.round(clamp((contrast / 65) * 100, 0, 100)),
@@ -455,102 +567,34 @@
       return scores;
     }
 
-    async function toBase64(file) {
-      return new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(String(r.result).split(",")[1]);
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function callGemini(file, scores) {
-      const b64 = await toBase64(file);
-      const prompt = `E-ticaret ilan fotoğrafı denetçisisin. Sadece geçerli JSON döndür:
-{"verdict":"kısa özet","background_issue":boolean,"text_legibility":"iyi|orta|kötü","recommendations":["en fazla 3 somut öneri"]}
-Ölçümler: ${JSON.stringify(scores)}`;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: file.type || "image/jpeg", data: b64 } }] }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const json = await resp.json();
-      return JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
-    }
-
     function runAudit(file) {
       errBox.style.display = "none";
       if (ent.plan !== "pro_monthly" && ent.credits <= 0) {
-        statusText.textContent = "Ücretsiz kredi bitti. Aylık Pro (Simüle) ile devam edebilirsin.";
+        openPaywall("3 ücretsiz hakkın bitti. Sınırsız denetim için PRO seç.");
         return;
       }
       statusText.textContent = "Analiz ediliyor: " + file.name;
-
       const reader = new FileReader();
       reader.onerror = () => showErr("Dosya okunamadı.");
       reader.onload = () => {
         const img = new Image();
         img.onerror = () => showErr("Görsel açılamadı.");
-        img.onload = async () => {
+        img.onload = () => {
           try {
             const scores = measure(img);
-            const fallbackTips = [];
-            if (scores.brightness < 60) fallbackTips.push("Işık yetersiz; ürünü aydınlık alana taşı.");
-            if (scores.contrast < 55) fallbackTips.push("Arka plan ürünü yutuyor; sade zemin kullan.");
-            if (scores.sharpness < 55) fallbackTips.push("Odak zayıf; çekim öncesi netle.");
-            if (!fallbackTips.length) fallbackTips.push("Teknik ölçümler dengeli; ürünün tamamı kadrajda olmalı.");
-
-            let vision = {
-              source: "local_rule_engine",
-              verdict: scores.total >= 75 ? "İlan vitrini için uygun" : "Çekim iyileştirmesi önerilir",
-              background_issue: scores.contrast < 55,
-              text_legibility: "ölçülmedi",
-              recommendations: fallbackTips
-            };
-
-            if (cfg.provider === "gemini" && cfg.apiKey.trim().length > 10) {
-              try {
-                const ai = await callGemini(file, scores);
-                vision = { source: "gemini_vision", ...ai };
-              } catch (err) {
-                vision.source = "fallback_after_error";
-                vision.error = String(err.message || err);
-              }
-            }
-
-            if (ent.plan !== "pro_monthly") {
-              ent.credits = Math.max(0, ent.credits - 1);
-              syncUI();
-            }
-
-            lastReport = {
+            const recs = [];
+            if (scores.brightness < 60) recs.push("Işık yetersiz; aydınlık ortamda çek.");
+            if (scores.contrast < 55) recs.push("Arka plan ürünü yutuyor; sade zemin kullan.");
+            if (scores.sharpness < 55) recs.push("Odak zayıf; çekim öncesi sabitle.");
+            if (!recs.length) recs.push("Teknik ölçümler dengeli; ilk karede ürünün tamamı görünsün.");
+            if (ent.plan !== "pro_monthly") { ent.credits = Math.max(0, ent.credits - 1); syncUI(); }
+            renderReport({
               plan: ent.plan,
-              disclaimer: "Tavsiye niteliğindedir; %100 doğruluk veya satış garantisi vermez.",
+              disclaimer: "Tavsiye niteliğindedir; %100 satış garantisi vermez.",
               image: { name: file.name, width: img.width, height: img.height, sizeKB: Math.round(file.size / 1024) },
               scores,
-              vision
-            };
-
-            document.getElementById("preview").src = reader.result;
-            document.getElementById("meta").textContent = `${file.name} • ${Math.round(file.size / 1024)} KB • ${img.width}x${img.height}`;
-            document.getElementById("totalScore").textContent = scores.total;
-            document.getElementById("verdict").textContent = `${vision.verdict} (${vision.source})`;
-
-            const fmt = v => `<span class="${v >= 75 ? "ok" : v >= 50 ? "mid" : "low"}">${v}/100</span>`;
-            document.getElementById("mBright").innerHTML = fmt(scores.brightness);
-            document.getElementById("mContrast").innerHTML = fmt(scores.contrast);
-            document.getElementById("mSharp").innerHTML = fmt(scores.sharpness);
-            document.getElementById("mRes").innerHTML = fmt(scores.resolution);
-
-            const recs = Array.isArray(vision.recommendations) && vision.recommendations.length ? vision.recommendations : fallbackTips;
-            document.getElementById("tips").innerHTML = recs.map(t => `<li>${t}</li>`).join("");
-            document.getElementById("jsonOut").textContent = JSON.stringify(lastReport, null, 2);
-            resultArea.classList.add("show");
+              vision: { source: "local_rule_engine", verdict: scores.total >= 75 ? "İlan vitrini için uygun" : "Çekim iyileştirmesi önerilir", recommendations: recs }
+            }, reader.result);
             statusText.textContent = "Tamamlandı.";
           } catch (e) { showErr(e); }
         };
