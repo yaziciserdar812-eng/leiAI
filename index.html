@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fotoğraf Denetçi v4 — Reklam & Satış Hazır</title>
+  <title>M-REELS SHORT — Fotoğraf Denetçi & Dikey Akış</title>
   <style>
     :root {
       --bg: #0b0f17; --card: #131a26; --card-2: #192233;
@@ -11,13 +11,13 @@
       --cyan: #38bdf8; --gold: #facc15; --warn: #f59e0b; --bad: #ef4444; --line: #263248;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 88px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 16px 90px; }
     .wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 14px; }
     .top, .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .badge { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
     .badge strong { color: var(--accent); }
-    .btn { border: 0; border-radius: 11px; padding: 11px 14px; font-weight: 800; cursor: pointer; background: var(--accent); color: #052e16; }
+    .btn { border: 0; border-radius: 11px; padding: 10px 14px; font-weight: 800; cursor: pointer; background: var(--accent); color: #052e16; }
     .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn.cyan { background: var(--cyan); color: #042030; }
     .btn.gold { background: var(--gold); color: #1f1600; }
@@ -29,10 +29,7 @@
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill { font-size: 12px; background: rgba(7,10,15,.65); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; color: #dbeafe; }
     .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .plan {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
-      display: grid; gap: 8px; align-content: start;
-    }
+    .plan { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; }
     .plan.featured { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(250,204,21,.25); }
     .price { font-size: 28px; font-weight: 900; }
     .view { display: none; gap: 14px; }
@@ -57,6 +54,27 @@
     #resultArea { display: none; gap: 12px; }
     #resultArea.show { display: grid; }
 
+    /* M-REELS SHORT Dikey Akış */
+    .reels-feed {
+      display: grid; gap: 14px; max-height: 68vh; overflow-y: auto;
+      scroll-snap-type: y mandatory; padding-right: 4px;
+    }
+    .reel-card {
+      scroll-snap-align: start; background: #070a0f; border: 1px solid var(--line);
+      border-radius: 18px; overflow: hidden; display: grid;
+    }
+    .reel-media {
+      position: relative; aspect-ratio: 9 / 14; max-height: 440px; width: 100%;
+      background: #05080d; display: grid; place-items: center; overflow: hidden;
+    }
+    .reel-media video, .reel-media img { width: 100%; height: 100%; object-fit: cover; }
+    .reel-overlay {
+      position: absolute; inset: auto 0 0; padding: 14px;
+      background: linear-gradient(transparent, rgba(0,0,0,.85));
+      display: grid; gap: 8px;
+    }
+    .reel-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
     /* Konuşan Bulut */
     .cloud-stage {
       display: grid; place-items: center; gap: 10px; padding: 20px 12px;
@@ -71,27 +89,13 @@
     @keyframes speakPulse { 0% { transform: scale(1); } 100% { transform: scale(1.06); } }
     @keyframes talkMouth { 0% { transform: scaleY(.45); } 100% { transform: scaleY(1.45); } }
 
-    /* Paywall Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
-      place-items: center; padding: 16px; z-index: 50;
-    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; place-items: center; padding: 16px; z-index: 50; }
     .modal-bg.open { display: grid; }
-    .modal {
-      width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--gold);
-      border-radius: 18px; padding: 18px; display: grid; gap: 12px;
-    }
+    .modal { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--gold); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
 
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(11,15,23,.95); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--line); padding: 10px 12px;
-    }
-    .nav-inner { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .nav button {
-      background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
-      border-radius: 11px; padding: 9px 4px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(11,15,23,.95); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 10px 8px; }
+    .nav-inner { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .nav button { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 9px 2px; font-size: 10px; font-weight: 800; cursor: pointer; }
     .nav button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
   </style>
 </head>
@@ -99,44 +103,35 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <div style="font-weight:900;font-size:18px;">Fotoğraf Denetçi v4</div>
-        <div class="muted" id="modeLine">Reklam & Abonelik Vitrin Modu</div>
+        <div style="font-weight:900;font-size:18px;">M-REELS SHORT</div>
+        <div class="muted" id="modeLine">Fotoğraf Denetçi • Dikey Akış • Konuşan Bulut</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <div class="badge" id="planBadge">Ücretsiz Kredi: <strong>3</strong>/3</div>
-        <button class="btn gold" id="openPaywallTop" type="button">PRO'ya Geç</button>
+        <button class="btn gold" id="openPaywallTop" type="button">Hesap / PRO</button>
       </div>
     </div>
 
     <div class="err" id="errBox"></div>
 
-    <!-- VİTRİN / ANA MENÜ -->
+    <!-- VİTRİN -->
     <section class="view active" id="view-home">
       <div class="hero">
         <div class="pill-row">
-          <span class="pill">Reklam Vitrinine Hazır</span>
+          <span class="pill">M-REELS SHORT Akış</span>
+          <span class="pill">E-Posta Bazlı Hak</span>
           <span class="pill">Konuşan Bulut AI</span>
-          <span class="pill">İzin Riski Yok</span>
         </div>
-        <h1>İlan fotoğrafın satıyor mu? 3 saniyede ölç, sesli rapor al.</h1>
+        <h1>İlan fotoğrafın satıyor mu? 3 saniyede ölç, dikey akışta vitrine çıkar.</h1>
         <div class="muted">
-          Ürün, ikinci el veya vitrin görselini yükle; ışık, kontrast, keskinlik ve JSON raporunu gör.
+          Kendi ürün kliplerini M-REELS SHORT içinde kaydır, fotoğrafını denetle ve raporu sesli dinle.
           Tavsiye niteliğindedir; %100 satış garantisi vermez.
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button class="btn" type="button" data-go="audit">Hemen Fotoğraf Tara</button>
-          <button class="btn cyan" type="button" id="demoScanBtn">Örnek Raporu Gör</button>
+          <button class="btn cyan" type="button" data-go="reels">M-REELS SHORT Aç</button>
           <button class="btn secondary" type="button" data-go="plans">Paketleri İncele</button>
         </div>
-      </div>
-
-      <div class="card">
-        <strong>Neden Ödeme Yapılır?</strong>
-        <ul>
-          <li><strong>Satış öncesi kontrol:</strong> Karanlık veya bulanık ilanla zaman kaybetme.</li>
-          <li><strong>Konuşan Bulut:</strong> Raporu Türkçe dahil seçili dilde sesli dinle.</li>
-          <li><strong>Tek hesap mantığı:</strong> Web ve mobil erişimi tek hak tablosunda birleştir.</li>
-        </ul>
       </div>
     </section>
 
@@ -145,7 +140,7 @@
       <label class="drop" id="dropZone" for="fileInput">
         <input type="file" id="fileInput" accept="image/*" style="display:none;" />
         <div style="font-size:16px;font-weight:800;">Ürün / İlan Fotoğrafı Seç veya Bırak</div>
-        <div class="muted" style="margin-top:6px;" id="statusText">Ücretsiz hakkın bitince PRO penceresi açılır</div>
+        <div class="muted" style="margin-top:6px;" id="statusText">Hak kontrolü yapılır; ücretsiz hak bitince PRO penceresi açılır</div>
       </label>
 
       <div id="resultArea">
@@ -169,12 +164,10 @@
             </div>
           </div>
         </div>
-
         <div class="card">
           <strong>Öneriler (Tavsiye Niteliğindedir)</strong>
           <ul id="tips"></ul>
         </div>
-
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <strong>Standart Vision JSON Çıktısı</strong>
@@ -185,28 +178,52 @@
       </div>
     </section>
 
-    <!-- PAKETLER / ABONELİK -->
+    <!-- M-REELS SHORT -->
+    <section class="view" id="view-reels">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:900;font-size:18px;">M-REELS SHORT</div>
+            <div class="muted">Kendi kısa ürün/reklam videolarını ekle ve dikey kaydır.</div>
+          </div>
+          <button class="btn secondary" type="button" id="resetReelsBtn">Varsayılan Akış</button>
+        </div>
+
+        <div class="grid" style="margin-top:10px;">
+          <input id="reelTitle" placeholder="Klip başlığı (örn: Kulaklık Öncesi/Sonrası)" />
+          <input id="reelUrl" placeholder="MP4/WebM veya görsel URL (https://...)" />
+        </div>
+        <div class="row">
+          <input id="reelPitch" placeholder="Bulut sesli notu (örn: Bu ışıkla 2 kat daha net)" />
+          <button class="btn cyan" type="button" id="addReelBtn">Klip Ekle</button>
+        </div>
+      </div>
+
+      <div class="reels-feed" id="reelsFeed"></div>
+    </section>
+
+    <!-- PAKETLER -->
     <section class="view" id="view-plans">
       <div class="card">
         <div style="font-weight:900;font-size:18px;">Abonelik Planları</div>
-        <div class="muted" style="margin-top:4px;">Reklamdan gelen kullanıcıyı doğrudan ödeme bağlantına yönlendirir.</div>
+        <div class="muted" style="margin-top:4px;">Ödeme sonrası e-postana tanımlanan PRO hakkı kontrol edilir.</div>
         <div class="plans" style="margin-top:14px;">
           <div class="plan">
             <div class="badge">Başlangıç</div>
             <div class="price">₺0</div>
-            <div class="muted">3 ücretsiz analiz + temel metrikler</div>
+            <div class="muted">3 ücretsiz analiz</div>
             <button class="btn secondary" type="button" data-go="audit">Ücretsiz Dene</button>
           </div>
           <div class="plan featured">
             <div class="badge" style="color:var(--gold);">En Popüler</div>
             <div class="price">₺199 <span class="muted" style="font-size:13px;">/ ay</span></div>
-            <div class="muted">Sınırsız tarama + Konuşan Bulut + JSON kopyalama</div>
+            <div class="muted">Sınırsız analiz + Konuşan Bulut + M-REELS vitrin</div>
             <button class="btn gold" type="button" data-buy="monthly">Aylık PRO Al</button>
           </div>
           <div class="plan">
-            <div class="badge">Yıllık Avantaj</div>
+            <div class="badge">Yıllık</div>
             <div class="price">₺1.490 <span class="muted" style="font-size:13px;">/ yıl</span></div>
-            <div class="muted">2 ay bedava + öncelikli Vision raporu</div>
+            <div class="muted">2 ay avantaj + öncelikli rapor</div>
             <button class="btn" type="button" data-buy="yearly">Yıllık PRO Al</button>
           </div>
         </div>
@@ -230,7 +247,6 @@
             <option value="ar-SA">العربية (ar-SA)</option>
           </select>
         </div>
-
         <div class="cloud-stage" style="margin-top:12px;">
           <svg class="cloud-svg" id="cloudSvg" viewBox="0 0 220 130">
             <defs>
@@ -246,12 +262,9 @@
           </svg>
           <div class="muted" id="voiceInfo">Ses kontrol ediliyor...</div>
         </div>
-
         <div style="margin-top:12px;">
-          <label class="muted">Bulutun Söyleyeceği Metin</label>
-          <textarea id="cloudText" rows="3">Merhaba! Ben Fotoğraf Denetçi bulutu. İlan fotoğrafını tara, puanını sesli okuyayım.</textarea>
+          <textarea id="cloudText" rows="3">Merhaba! M-REELS SHORT bulut asistanı hazır.</textarea>
         </div>
-
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button class="btn cyan" id="speakBtn" type="button">Konuştur</button>
           <button class="btn secondary" id="stopBtn" type="button">Sustur</button>
@@ -260,25 +273,18 @@
       </div>
     </section>
 
-    <!-- AYARLAR & ÖDEME LİNKİ -->
+    <!-- AYARLAR -->
     <section class="view" id="view-settings">
       <div class="card">
-        <strong>Ödeme Bağlantıları (Shopier / PayTR / Stripe)</strong>
-        <div class="grid" style="margin-top:10px;">
-          <div>
-            <label class="muted">Aylık Ödeme Linki</label>
-            <input id="monthlyUrl" placeholder="https://..." />
-          </div>
-          <div>
-            <label class="muted">Yıllık Ödeme Linki</label>
-            <input id="yearlyUrl" placeholder="https://..." />
-          </div>
+        <strong>Entitlements Doğrulama Endpointi (Sunucu / DB)</strong>
+        <div class="muted" style="margin-top:4px;">
+          Beklenen JSON: <code>{"active":true,"plan":"pro_monthly","expires_at":"2027-01-24"}</code>
         </div>
-
-        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
-
-        <strong>Ses & Test Vision</strong>
         <div class="grid" style="margin-top:10px;">
+          <div>
+            <label class="muted">Doğrulama URL (GET ?email=...)</label>
+            <input id="entUrl" placeholder="https://.../api/entitlements" />
+          </div>
           <div>
             <label class="muted">Varsayılan Dil</label>
             <select id="defaultLang">
@@ -291,44 +297,37 @@
             </select>
           </div>
           <div>
-            <label class="muted">Konuşma Hızı</label>
-            <input id="speechRate" type="number" step="0.1" min="0.7" max="1.4" value="1.0" />
+            <label class="muted">Aylık Ödeme Linki</label>
+            <input id="monthlyUrl" placeholder="https://..." />
           </div>
           <div>
-            <label class="muted">Sağlayıcı</label>
-            <select id="provider">
-              <option value="local">Yerel Simülasyon</option>
-              <option value="gemini">Gemini REST</option>
-            </select>
-          </div>
-          <div>
-            <label class="muted">Model</label>
-            <input id="model" value="gemini-2.5-flash" />
+            <label class="muted">Yıllık Ödeme Linki</label>
+            <input id="yearlyUrl" placeholder="https://..." />
           </div>
         </div>
         <div class="row">
-          <input id="apiKey" type="password" placeholder="AIza... (sadece yerel test)" />
+          <input id="speechRate" type="number" step="0.1" min="0.7" max="1.4" value="1.0" />
           <button class="btn" id="saveSettings" type="button">Kaydet</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- PAYWALL MODAL -->
+  <!-- HESAP & PAYWALL MODAL -->
   <div class="modal-bg" id="paywall">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:18px;color:var(--gold);">PRO Abonelik</strong>
+        <strong style="font-size:18px;color:var(--gold);">Hesap & PRO Doğrulama</strong>
         <button class="btn secondary" id="closePaywall" type="button" style="padding:6px 10px;">Kapat</button>
       </div>
-      <div class="muted" id="paywallMsg">Ücretsiz kredin bitti veya PRO özelliklerini açmak istiyorsun.</div>
+      <div class="muted" id="paywallMsg">Ödeme yaptığın e-posta ile hakkını doğrula.</div>
+      <div class="row">
+        <input id="accountEmail" type="email" placeholder="ornek@mail.com" />
+        <button class="btn cyan" id="checkEntBtn" type="button">Hakkı Sorgula</button>
+      </div>
       <div style="display:grid;gap:8px;">
         <button class="btn gold" type="button" id="payMonthlyBtn">Aylık PRO'ya Git (₺199/ay)</button>
         <button class="btn" type="button" id="payYearlyBtn">Yıllık PRO'ya Git (₺1.490/yıl)</button>
-      </div>
-      <div class="row">
-        <input id="promoCode" placeholder="Test aktivasyon kodu (örn: MEDUSA-PRO)" />
-        <button class="btn secondary" id="applyCode" type="button">Aktif Et (Test)</button>
       </div>
     </div>
   </div>
@@ -337,6 +336,7 @@
     <div class="nav-inner">
       <button type="button" class="active" data-go="home">Vitrin</button>
       <button type="button" data-go="audit">Denetçi</button>
+      <button type="button" data-go="reels">M-Reels</button>
       <button type="button" data-go="plans">Paketler</button>
       <button type="button" data-go="cloud">Bulut AI</button>
       <button type="button" data-go="settings">Ayarlar</button>
@@ -346,24 +346,45 @@
   <canvas id="workCanvas" style="display:none;"></canvas>
 
   <script>
-    const ENT_KEY = "foto_denetci_ent_v4";
-    const CFG_KEY = "foto_denetci_cfg_v4";
+    const CFG_KEY = "mreels_cfg_v1";
+    const FREE_KEY = "mreels_free_v1";
+    const REELS_KEY = "mreels_items_v1";
 
-    let ent = { plan: "free", credits: 3 };
-    let cfg = {
-      provider: "local", model: "gemini-2.5-flash", apiKey: "",
-      lang: "tr-TR", rate: 1.0, monthlyUrl: "", yearlyUrl: ""
-    };
+    const DEFAULT_REELS = [
+      {
+        id: "r1",
+        title: "İlan Fotoğrafı 3 Saniyede Nasıl Test Edilir?",
+        pitch: "Karanlık ve dağınık arka plan ilan tıklamasını düşürür. Denetçi sekmesinden kendi fotoğrafını yükle.",
+        type: "svg",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="540" height="840"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#14532d"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><rect x="70" y="190" width="400" height="360" rx="28" fill="#131a26" stroke="#22c55e" stroke-width="4"/><text x="270" y="340" text-anchor="middle" fill="#22c55e" font-size="44" font-weight="900">SKOR 89</text><text x="270" y="405" text-anchor="middle" fill="#e2e8f0" font-size="24">M-REELS SHORT</text></svg>`)
+      },
+      {
+        id: "r2",
+        title: "Konuşan Bulut ile Çoklu Dil Özet",
+        pitch: "Raporu Türkçe veya başka bir dilde sesli dinleyip satış konuşmanı hızlandır.",
+        type: "svg",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="540" height="840"><rect width="100%" height="100%" fill="#0b1220"/><circle cx="270" cy="360" r="150" fill="#0ea5e9" opacity="0.22"/><text x="270" y="370" text-anchor="middle" fill="#7dd3fc" font-size="38" font-weight="900">BULUT AI</text></svg>`)
+      }
+    ];
+
+    let cfg = { entUrl: "", monthlyUrl: "", yearlyUrl: "", lang: "tr-TR", rate: 1.0, email: "" };
+    let freeCredits = 3;
+    let remoteEnt = { active: false, plan: "free", expires_at: null };
+    let reels = DEFAULT_REELS.slice();
+
     try {
-      const e = JSON.parse(localStorage.getItem(ENT_KEY) || "null");
-      if (e && typeof e.credits === "number") ent = e;
       const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
       if (c) cfg = { ...cfg, ...c };
+      const f = parseInt(localStorage.getItem(FREE_KEY) || "3", 10);
+      if (!Number.isNaN(f)) freeCredits = Math.max(0, Math.min(3, f));
+      const r = JSON.parse(localStorage.getItem(REELS_KEY) || "null");
+      if (Array.isArray(r) && r.length) reels = r;
     } catch {}
 
     let lastReport = null;
     const errBox = document.getElementById("errBox");
     const planBadge = document.getElementById("planBadge");
+    const modeLine = document.getElementById("modeLine");
     const paywall = document.getElementById("paywall");
     const paywallMsg = document.getElementById("paywallMsg");
 
@@ -378,70 +399,142 @@
     }
     document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", () => goView(el.dataset.go)));
 
-    function openPaywall(msg) {
-      paywallMsg.textContent = msg || "Sınırsız tarama ve Konuşan Bulut için PRO seç.";
-      paywall.classList.add("open");
+    function isProActive() {
+      if (!remoteEnt.active) return false;
+      if (!remoteEnt.expires_at) return true;
+      return new Date(remoteEnt.expires_at).getTime() > Date.now();
     }
+
+    function syncUI() {
+      planBadge.innerHTML = isProActive()
+        ? `Plan: <strong style="color:#facc15;">PRO (${cfg.email || "Hesap"})</strong>`
+        : `Ücretsiz Kredi: <strong>${freeCredits}</strong>/3`;
+      modeLine.textContent = cfg.entUrl
+        ? `M-REELS SHORT • Sunucu Hak Kontrolü Aktif`
+        : `M-REELS SHORT • Demo Modu`;
+      document.getElementById("entUrl").value = cfg.entUrl || "";
+      document.getElementById("monthlyUrl").value = cfg.monthlyUrl || "";
+      document.getElementById("yearlyUrl").value = cfg.yearlyUrl || "";
+      document.getElementById("defaultLang").value = cfg.lang;
+      document.getElementById("cloudLang").value = cfg.lang;
+      document.getElementById("speechRate").value = cfg.rate;
+      document.getElementById("accountEmail").value = cfg.email || "";
+      try {
+        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+        localStorage.setItem(FREE_KEY, String(freeCredits));
+        localStorage.setItem(REELS_KEY, JSON.stringify(reels));
+      } catch {}
+    }
+
+    // M-REELS SHORT Render
+    function renderReels() {
+      const feed = document.getElementById("reelsFeed");
+      feed.innerHTML = reels.map((item, idx) => {
+        const isVideo = /\.(mp4|webm|ogg)(\?|$)/i.test(item.src || "");
+        const media = isVideo
+          ? `<video src="${item.src}" controls playsinline loop preload="metadata"></video>`
+          : `<img src="${item.src}" alt="${item.title}" />`;
+        return `
+          <div class="reel-card">
+            <div class="reel-media">
+              ${media}
+              <div class="reel-overlay">
+                <div style="font-weight:900;font-size:16px;">#${idx + 1} ${item.title}</div>
+                <div class="muted">${item.pitch || ""}</div>
+                <div class="reel-actions">
+                  <button class="btn cyan" type="button" data-reel-speak="${idx}">Bulutta Seslendir</button>
+                  <button class="btn" type="button" data-go="audit">Fotoğraf Tara</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      feed.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => goView(b.dataset.go)));
+      feed.querySelectorAll("[data-reel-speak]").forEach(b => b.addEventListener("click", () => {
+        const item = reels[Number(b.dataset.reelSpeak)];
+        if (!item) return;
+        const txt = `${item.title}. ${item.pitch || ""}`;
+        document.getElementById("cloudText").value = txt;
+        goView("cloud");
+        speakText(txt);
+      }));
+    }
+
+    document.getElementById("addReelBtn").addEventListener("click", () => {
+      const title = document.getElementById("reelTitle").value.trim();
+      const src = document.getElementById("reelUrl").value.trim();
+      const pitch = document.getElementById("reelPitch").value.trim();
+      if (!title || !/^https?:\/\//i.test(src)) {
+        showErr("Klip eklemek için başlık ve geçerli https:// video/görsel URL gir.");
+        return;
+      }
+      errBox.style.display = "none";
+      reels.unshift({ id: "r_" + Date.now(), title, src, pitch: pitch || "M-REELS SHORT klibi." });
+      document.getElementById("reelTitle").value = "";
+      document.getElementById("reelUrl").value = "";
+      document.getElementById("reelPitch").value = "";
+      syncUI();
+      renderReels();
+    });
+
+    document.getElementById("resetReelsBtn").addEventListener("click", () => {
+      reels = DEFAULT_REELS.slice();
+      syncUI();
+      renderReels();
+    });
+
+    // Entitlements
+    async function verifyEntitlement(email) {
+      const clean = (email || "").trim().toLowerCase();
+      if (!clean || !clean.includes("@")) { paywallMsg.textContent = "Geçerli e-posta gir."; return; }
+      cfg.email = clean; syncUI();
+      if (!cfg.entUrl) {
+        remoteEnt = { active: false, plan: "free", expires_at: null };
+        paywallMsg.textContent = "Doğrulama URL tanımlı değil."; syncUI(); return;
+      }
+      try {
+        const sep = cfg.entUrl.includes("?") ? "&" : "?";
+        const resp = await fetch(`${cfg.entUrl}${sep}email=${encodeURIComponent(clean)}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        remoteEnt = { active: Boolean(data.active), plan: data.plan || "free", expires_at: data.expires_at || null };
+        paywallMsg.textContent = isProActive() ? `PRO doğrulandı (${remoteEnt.plan}).` : "Aktif PRO aboneliği bulunamadı.";
+        syncUI();
+        if (isProActive()) paywall.classList.remove("open");
+      } catch (e) {
+        remoteEnt = { active: false, plan: "free", expires_at: null };
+        paywallMsg.textContent = "Doğrulama başarısız: " + (e.message || e); syncUI();
+      }
+    }
+
+    function openPaywall(msg) { paywallMsg.textContent = msg || "Ödeme yaptığın e-posta ile hakkını doğrula."; paywall.classList.add("open"); }
     document.getElementById("openPaywallTop").addEventListener("click", () => openPaywall());
     document.getElementById("closePaywall").addEventListener("click", () => paywall.classList.remove("open"));
+    document.getElementById("checkEntBtn").addEventListener("click", () => verifyEntitlement(document.getElementById("accountEmail").value));
 
     function startCheckout(type) {
       const url = type === "yearly" ? cfg.yearlyUrl : cfg.monthlyUrl;
-      if (url && /^https?:\/\//i.test(url.trim())) {
-        window.open(url.trim(), "_blank", "noopener");
-      } else {
-        openPaywall("Henüz ödeme linki eklenmemiş. Ayarlar sekmesinden Shopier/PayTR/Stripe linkini gir veya test kodu ile aç.");
-      }
+      if (url && /^https?:\/\//i.test(url.trim())) window.open(url.trim(), "_blank", "noopener");
+      else openPaywall("Önce Ayarlar sekmesinden ödeme linkini ekle.");
     }
     document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => startCheckout(b.dataset.buy)));
     document.getElementById("payMonthlyBtn").addEventListener("click", () => startCheckout("monthly"));
     document.getElementById("payYearlyBtn").addEventListener("click", () => startCheckout("yearly"));
 
-    document.getElementById("applyCode").addEventListener("click", () => {
-      const code = document.getElementById("promoCode").value.trim().toUpperCase();
-      if (code === "MEDUSA-PRO") {
-        ent.plan = "pro_monthly";
-        syncUI();
-        paywall.classList.remove("open");
-      } else {
-        paywallMsg.textContent = "Geçersiz test kodu. Demo için MEDUSA-PRO yazabilirsin.";
-      }
-    });
-
-    function syncUI() {
-      if (ent.plan === "pro_monthly") {
-        planBadge.innerHTML = 'Plan: <strong style="color:#facc15;">PRO AKTİF</strong>';
-      } else {
-        planBadge.innerHTML = `Ücretsiz Kredi: <strong>${ent.credits}</strong>/3`;
-      }
-      document.getElementById("monthlyUrl").value = cfg.monthlyUrl || "";
-      document.getElementById("yearlyUrl").value = cfg.yearlyUrl || "";
-      document.getElementById("cloudLang").value = cfg.lang;
-      document.getElementById("defaultLang").value = cfg.lang;
-      document.getElementById("speechRate").value = cfg.rate;
-      document.getElementById("provider").value = cfg.provider;
-      document.getElementById("model").value = cfg.model;
-      document.getElementById("apiKey").value = cfg.apiKey;
-      try {
-        localStorage.setItem(ENT_KEY, JSON.stringify(ent));
-        localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-      } catch {}
-    }
-    syncUI();
-
     document.getElementById("saveSettings").addEventListener("click", () => {
+      cfg.entUrl = document.getElementById("entUrl").value.trim();
       cfg.monthlyUrl = document.getElementById("monthlyUrl").value.trim();
       cfg.yearlyUrl = document.getElementById("yearlyUrl").value.trim();
       cfg.lang = document.getElementById("defaultLang").value;
       cfg.rate = Math.max(0.7, Math.min(1.4, parseFloat(document.getElementById("speechRate").value) || 1.0));
-      cfg.provider = document.getElementById("provider").value;
-      cfg.model = document.getElementById("model").value.trim() || "gemini-2.5-flash";
-      cfg.apiKey = document.getElementById("apiKey").value.trim();
       syncUI();
-      goView("plans");
+      if (cfg.email && cfg.entUrl) verifyEntitlement(cfg.email);
+      goView("home");
     });
 
-    // Ses motoru
+    // TTS
     const cloudSvg = document.getElementById("cloudSvg");
     const cloudState = document.getElementById("cloudState");
     const voiceInfo = document.getElementById("voiceInfo");
@@ -473,10 +566,10 @@
     document.getElementById("speakBtn").addEventListener("click", () => speakText(document.getElementById("cloudText").value.trim()));
     document.getElementById("stopBtn").addEventListener("click", () => {
       if ("speechSynthesis" in window) speechSynthesis.cancel();
-      cloudSvg.classList.remove("speaking");
-      cloudState.textContent = "Susturuldu";
+      cloudSvg.classList.remove("speaking"); cloudState.textContent = "Susturuldu";
     });
 
+    // Denetçi
     function renderReport(report, previewSrc) {
       lastReport = report;
       document.getElementById("preview").src = previewSrc;
@@ -493,36 +586,15 @@
       document.getElementById("resultArea").classList.add("show");
     }
 
-    document.getElementById("demoScanBtn").addEventListener("click", () => {
-      const demo = {
-        plan: ent.plan,
-        disclaimer: "Örnek rapor — tavsiye niteliğindedir.",
-        image: { name: "ornek_urun.jpg", width: 1080, height: 1080, sizeKB: 240 },
-        scores: { brightness: 86, contrast: 82, sharpness: 90, resolution: 100, total: 89 },
-        vision: {
-          source: "demo_preview",
-          verdict: "Vitrin için güçlü",
-          recommendations: ["İlk karede ürün ortalanmış.", "Arka plan sade; fiyat etiketi okunuyor."]
-        }
-      };
-      const svg = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#111827"/><rect x="150" y="75" width="300" height="250" rx="24" fill="#22c55e"/><text x="300" y="212" text-anchor="middle" fill="#052e16" font-size="34" font-weight="800">ORNEK URUN</text></svg>`);
-      goView("audit");
-      renderReport(demo, svg);
-    });
-
     document.getElementById("useLastReport").addEventListener("click", () => {
-      if (!lastReport) return;
-      document.getElementById("cloudText").value = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}. ${(lastReport.vision.recommendations || [])[0] || ""}`;
+      if (lastReport) document.getElementById("cloudText").value = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}.`;
     });
     document.getElementById("sendToCloud").addEventListener("click", () => {
       if (!lastReport) return;
-      const txt = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}. ${(lastReport.vision.recommendations || [])[0] || ""}`;
-      document.getElementById("cloudText").value = txt;
-      goView("cloud");
-      speakText(txt);
+      const txt = `Genel puan ${lastReport.scores.total}. ${lastReport.vision.verdict}.`;
+      document.getElementById("cloudText").value = txt; goView("cloud"); speakText(txt);
     });
 
-    // Denetçi
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const statusText = document.getElementById("statusText");
@@ -567,11 +639,12 @@
       return scores;
     }
 
-    function runAudit(file) {
+    async function runAudit(file) {
       errBox.style.display = "none";
-      if (ent.plan !== "pro_monthly" && ent.credits <= 0) {
-        openPaywall("3 ücretsiz hakkın bitti. Sınırsız denetim için PRO seç.");
-        return;
+      if (cfg.email && cfg.entUrl) await verifyEntitlement(cfg.email);
+      if (!isProActive()) {
+        if (freeCredits <= 0) { openPaywall("Ücretsiz 3 hakkın bitti."); return; }
+        freeCredits = Math.max(0, freeCredits - 1); syncUI();
       }
       statusText.textContent = "Analiz ediliyor: " + file.name;
       const reader = new FileReader();
@@ -586,10 +659,10 @@
             if (scores.brightness < 60) recs.push("Işık yetersiz; aydınlık ortamda çek.");
             if (scores.contrast < 55) recs.push("Arka plan ürünü yutuyor; sade zemin kullan.");
             if (scores.sharpness < 55) recs.push("Odak zayıf; çekim öncesi sabitle.");
-            if (!recs.length) recs.push("Teknik ölçümler dengeli; ilk karede ürünün tamamı görünsün.");
-            if (ent.plan !== "pro_monthly") { ent.credits = Math.max(0, ent.credits - 1); syncUI(); }
+            if (!recs.length) recs.push("Teknik ölçümler dengeli.");
             renderReport({
-              plan: ent.plan,
+              plan: isProActive() ? remoteEnt.plan : "free",
+              account: cfg.email || null,
               disclaimer: "Tavsiye niteliğindedir; %100 satış garantisi vermez.",
               image: { name: file.name, width: img.width, height: img.height, sizeKB: Math.round(file.size / 1024) },
               scores,
@@ -606,6 +679,10 @@
     document.getElementById("copyJson").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(document.getElementById("jsonOut").textContent); statusText.textContent = "JSON kopyalandı."; } catch {}
     });
+
+    syncUI();
+    renderReels();
+    if (cfg.email && cfg.entUrl) verifyEntitlement(cfg.email);
   </script>
 </body>
 </html>
